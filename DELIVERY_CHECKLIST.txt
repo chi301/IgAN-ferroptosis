@@ -1,0 +1,43 @@
+IgAN 铁死亡分析项目 —— 交付清单
+============================================================
+本交付包按“方案 → 原始数据 → 代码 → 结果 → 报告”组织，
+拿到后可在 R/RStudio 中按 03_code/README_run.txt 重跑全流程。
+
+01_plan/plan.docx              公司提供的原始分析方案
+
+02_raw_data/                   原始数据（第0步整理后，可直接输入 R 脚本）
+    GSE37460_expr.csv.gz / GSE37460_group.csv     训练集1（27 IgAN + 9 对照，36 样本，11,886 基因）
+    GSE104948_expr.csv.gz / GSE104948_group.csv   训练集2（27 IgAN + 3 对照，30 样本，12,041 基因）
+    GSE93798_expr.csv.gz / GSE93798_group.csv     验证集（20 IgAN + 22 对照，42 样本）
+    FerrDb_259.csv                                FerrDb V1 铁死亡相关基因 259 个
+    raw_downloads/                                3 个 GEO series matrix + FerrDb 原始 CSV
+    README_data.txt                               数据说明
+
+03_code/                       分析代码（全部带中文注释）
+    00_run_all_project.R       一键运行全流程入口
+    00_history_utils.R         历史记录 / 输出目录 / 路径自动定位工具
+    step1_analysis.R ... step3_validation.R       7 个分析步骤脚本
+    README_run.txt             环境要求与运行方法
+
+04_results/                    分析结果（流程步骤）
+    step1_deg/                 limma 全表、DEGs1/2/3、Figure 1A-1C
+    step1_wgcna/               合并两个训练集 66 样本的 WGCNA（65 样本、power=4、14 模块、
+                               5499 模块基因）、MM/GS、Figure 1D-1F、3 个 FAG 相关差异基因
+    step1_enrich/              GO/KEGG 富集表与 Figure 1G
+    step2_ml/                  RF/SVM-RFE/GLM 性能、DALEX 残差、变量重要性、关键基因、Figure 3
+    step3_validation/          ROC、Wilcoxon、验证结果、Figure 4
+    run_history/               本次最终版运行日志与 sessionInfo
+
+05_report/                     分析报告
+    IgAN_Project_Report.docx   可编辑版（11 页）
+    IgAN_Project_Report.pdf    PDF 版
+
+核心结果：
+  * WGCNA：两个训练集全部 66 样本（54 IgAN + 12 对照，11,573 个共有基因）→ 样本聚类剔除
+    离群样本 GSM1046924（z.k=-3.22）后保留 65 样本；power=4（R²=0.933）；14 个非 grey 模块；
+    选正/负最显著模块 magenta 与 turquoise（共 5499 个模块基因；严格 MM/GS 过滤交集为 0，
+    按方案备注跳过 MM/GS 筛选）。
+  * DEGs3(328) ∩ 模块基因(5499) ∩ FAG(259) = 3 个 FAG 相关差异基因：DUSP1、SIRT1、STEAP3。
+  * 机器学习（严格按方案）：两个训练集均以 RF 为最佳模型，关键基因交集为 DUSP1、SIRT1、STEAP3。
+  * 诊断/表达验证：SIRT1、DUSP1 在三个数据集中 AUC>0.7、Wilcoxon P<0.05 且下调，验证成功；
+    STEAP3 验证集 AUC=0.611、P=0.222，未通过验证。
